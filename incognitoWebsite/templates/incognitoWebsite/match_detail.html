@@ -1,20 +1,71 @@
 {% extends "incognitoWebsite/base.html" %}
 {% block content %}
-  <article class="media content-section">
-    <img class="rounded-circle article-img" src="{{ object.author.profile.image.url }}">
-    <div class="media-body">
-      <div class="article-metadata">
-        <small class="mr-2">{{ object.author }}</small>
-        <small class="text-muted">{{ object.date_posted|date:"F d, Y" }}</small>
-        {% if object.author == user %}
-          <div>
-            <a class="btn btn-secondary btn-sm mt-1 mb-1" href="{% url 'match-update' object.id %}">Update</a>
-            <a class="btn btn-danger btn-sm mt-1 mb-1" href="{% url 'match-delete' object.id %}">Delete</a>
-          </div>
-        {% endif %}
+<article class="media content-section">
+  <img class="rounded-circle article-img" src="{{ object.author.profile.image.url }}">
+  <div class="media-body">
+    <div class="article-metadata">
+      <small class="mr-2">{{ object.author }}</small>
+      <small class="text-muted">{{ object.date_posted|date:"F d, Y" }}</small>
+      {% if object.author == user %}
+      <div>
+        <a class="btn btn-secondary btn-sm mt-1 mb-1" href="{% url 'match-update' object.id %}">Update</a>
+        <a class="btn btn-danger btn-sm mt-1 mb-1" href="{% url 'match-delete' object.id %}">Delete</a>
       </div>
-      <h2 class="article-title">{{ object.title }}</h2>
-      <p class="article-content">{{ object.content }}</p>
+      {% endif %}
     </div>
-  </article>
+    <div class="card">
+      <h3 class="card-header">{{ object.title }}</h2>
+        <div class="card-body" id="chatbox" style="max-height: 600px; overflow-y:auto;">Loading the chat...</div>
+    </div>
+    <form id="chat-form">
+      {%csrf_token%}
+      <div class="input-group">
+        <input type="text" id="chat-input" class="form-control" placeholder="Write a message..." autocomplete="off"
+          required>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </div>
+    </form>
+  </div>
+</article>
 {% endblock content %}
+{% block scripts %}
+<script>
+  function updateChat() {
+    $.get("{% url 'match-chat' object.id %}", function (data) {
+      if (!data.messages.length == 0) {
+        $("#chatbox").empty();
+        data.messages.forEach(function (message) {
+          $("#chatbox").append(
+            $("<p>").text("[" + message.username + "]@" + message.timestamp + ": " + message.content)
+          );
+        });
+      } else {
+        $("#chatbox").text("Be the first to send a message!");
+      }
+
+    })
+      .fail(function () {
+        console.log("Could not load chat messages.");
+      });
+  }
+
+  $("#chat-form").submit(function (event) {
+    event.preventDefault();
+    let content = $("#chat-input").val();
+
+    $.post("{% url 'match-chat' object.id %}", {
+      action: "message",
+      content: content,
+      csrfmiddlewaretoken: $("input[name=csrfmiddlewaretoken]").val()
+    }, function (data) {
+      $("#chat-input").val("");
+      updateChat();
+    }).fail(function (info) {
+      console.log("Could not send message:", info.responseJSON);
+    });
+  });
+  updateChat();
+
+  setInterval(updateChat, 2000);
+</script>
+{% endblock scripts %}

@@ -9,7 +9,7 @@
               <small class="text-muted">{{ match.date_posted|date:"F d, Y" }}</small>
             </div>
             <h2><a class="article-title" href="{% url 'match-detail' match.id %}">{{ match.title }}</a></h2>
-            <p class="article-content">{{ match.content }}</p>
+            <p class="article-content">{{ match.description }}</p>
           </div>
         </article>
     {% endfor %}

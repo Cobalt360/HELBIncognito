@@ -15,4 +15,5 @@ urlpatterns = [
     path('match/<int:pk>/update/', MatchUpdateView.as_view(), name='match-update'),
     path('match/<int:pk>/delete/', MatchDeleteView.as_view(), name='match-delete'),
     path('about/', views.about, name='incognitoWebsite-about'),
+    path('match/<int:pk>/chat/',views.match_chat,name='match-chat')
 ]
